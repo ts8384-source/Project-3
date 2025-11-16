@@ -1,23 +1,27 @@
-function [L, U] = Hoeffding(X, alpha)
-%HOEFFDING  Hoeffding CI for mean of X in [0,1]
+function [L, U, width, eps] = Hoeffding(X, a, b, alpha)
+%HOEFFDING_CI Hoeffding inequality-based CI for the mean of X.
 %
-%   [L, U] = Hoeffding(X, alpha)
+%   [L, U, width, eps] = hoeffding_ci(X, a, b, alpha)
 %
-%   X     : sample vector
-%   alpha : significance level (e.g. 0.25, 0.10, 0.01)
+%   X     : data vector, assumed to lie in [a,b]
+%   a, b  : bounds
+%   alpha : significance level
 %
-%   L, U  : confidence interval for E[X]
+%   CI: [xbar - eps, xbar + eps] with
+%       eps chosen so P(|Xbar - mu| >= eps) <= alpha.
+
+    if nargin < 4
+        error('Usage: hoeffding_ci(X, a, b, alpha)');
+    end
 
     X = X(:);
     N = numel(X);
     xbar = mean(X);
 
-    % Assume data are in [0,1]
-    a_bound = 0;
-    b_bound = 1;
-
-    eps = (b_bound - a_bound) * sqrt( log(2/alpha) / (2 * N) );
+    % Solve alpha = 2 * exp(-2 N eps^2 / (b-a)^2)
+    eps = (b - a) * sqrt( log(2 / alpha) / (2 * N) );
 
     L = xbar - eps;
     U = xbar + eps;
+    width = 2 * eps;
 end

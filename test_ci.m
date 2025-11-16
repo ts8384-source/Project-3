@@ -1,72 +1,91 @@
-function results = test_ci(fn_id, dist_id, dist_name, ...
-                           S, Ns, dist_fn, mu, alpha_H, alpha_A)
+function test_ci()
+%TEST_CI Main driver to compare:
+%   - Asymptotic(X, alpha)
+%   - Hoeffding(X, a, b, alpha)
+%   - ci(X, num_ci)   (weird unknown interval)
+%
+% Uses the exact Hoeffding.m and Asymptotic.m you already have.
 
-    if nargin < 8 || isempty(alpha_H)
-        alpha_H = 0.05;   % default Hoeffding alpha
-    end
-    if nargin < 9 || isempty(alpha_A)
-        alpha_A = 0.05;   % default Asymptotic alpha
-    end
+    rng(0);
 
-    nN = numel(Ns);
-        results = struct('fn_id',{},'dist_id',{},'dist_name',{}, ...
-                     'N',{}, ...
-                     'coverage_ci',{},'coverage_hoeff',{},'coverage_asym',{}, ...
-                     'miss_ci',{},'miss_hoeff',{},'miss_asym',{}, ...
-                     'alpha_est',{},'alpha_H',{},'alpha_A',{});  
+    % Config
+    S      = 10000;
+    Ns     = [10 100 1000];
+    alphas = [0.25 0.10 0.01];
 
-    for iN = 1:nN
-        N = Ns(iN);
+    % Choose which "unknown" rule to use in ci(X, num)
+    num_ci = 3;   % <-- CHANGE THIS if you want to test 1..10
 
-        hits_ci    = 0;
-        hits_hoeff = 0;
-        hits_asym  = 0;
+    % dist_name, sampler, true mu, bounds [a,b]
+    dists = {
+        'Uniform(0,1)',     @(N) sample_uniform(N, 0, 1),             0.5, 0, 1;
+        'Bernoulli(0.1)',   @(N) sample_bernoulli(N, 0.1),            0.1, 0, 1;
+        'Bernoulli(0.5)',   @(N) sample_bernoulli(N, 0.5),            0.5, 0, 1;
+        'Bernoulli(0.9)',   @(N) sample_bernoulli(N, 0.9),            0.9, 0, 1;
+        'TruncNormal',      @(N) sample_normal_trunc(N, 0.5, 0.1, 0, 1), 0.5, 0, 1;
+    };
 
-        for s = 1:S
-            X = dist_fn(N);
+    idx = 0;
+    all_results = struct([]);
 
-            % Project (mystery) CI function
-            [a_ci, b_ci] = ci(X, fn_id);
+    for d = 1:size(dists, 1)
+        dist_name = dists{d, 1};
+        sampler   = dists{d, 2};
+        mu_true   = dists{d, 3};
+        a         = dists{d, 4};
+        b         = dists{d, 5};
 
-            % Hoeffding CI at chosen alpha_H
-            [a_H, b_H] = Hoeffding(X, alpha_H);
+        for N = Ns
+            for alpha = alphas
 
-            % Asymptotic normal CI at chosen alpha_A
-            [a_A, b_A] = Asymptotic(X, alpha_A);
+                covA = 0;  % Asymptotic coverage count
+                covH = 0;  % Hoeffding coverage count
+                covC = 0;  % ci(X,num_ci) coverage count
 
-            % count hits
-            if a_ci <= mu && mu <= b_ci
-                hits_ci = hits_ci + 1;
-            end
-            if a_H <= mu && mu <= b_H
-                hits_hoeff = hits_hoeff + 1;
-            end
-            if a_A <= mu && mu <= b_A
-                hits_asym = hits_asym + 1;
+                for s = 1:S
+                    X = sampler(N);
+
+                    % Asymptotic CI
+                    [La, Ua] = Asymptotic(X, alpha);
+                    if (La <= mu_true) && (mu_true <= Ua)
+                        covA = covA + 1;
+                    end
+
+                    % Hoeffding CI
+                    [Lh, Uh] = Hoeffding(X, a, b, alpha);
+                    if (Lh <= mu_true) && (mu_true <= Uh)
+                        covH = covH + 1;
+                    end
+
+                    % Unknown CI via ci(X, num_ci)
+                    [Lc, Uc] = ci(X, num_ci);
+                    if (Lc <= mu_true) && (mu_true <= Uc)
+                        covC = covC + 1;
+                    end
+                end
+
+                idx = idx + 1;
+                all_results(idx).dist    = dist_name;
+                all_results(idx).N       = N;
+                all_results(idx).alpha   = alpha;
+                all_results(idx).mu      = mu_true;
+                all_results(idx).num_ci  = num_ci;
+
+                all_results(idx).cov_asymptotic = covA / S;
+                all_results(idx).cov_hoeffding  = covH / S;
+                all_results(idx).cov_ci         = covC / S;
             end
         end
+    end
 
-        cov_ci    = hits_ci    / S;
-        cov_hoeff = hits_hoeff / S;
-        cov_asym  = hits_asym  / S;
+    save('ci_results.mat', 'all_results');
 
-        results(iN).fn_id          = fn_id;
-        results(iN).dist_id        = dist_id;
-        results(iN).dist_name      = dist_name;
-        results(iN).N              = N;
-
-        results(iN).coverage_ci    = cov_ci;
-        results(iN).coverage_hoeff = cov_hoeff;
-        results(iN).coverage_asym  = cov_asym;
-        
-        
-        
-        results(iN).miss_ci        = 1 - cov_ci;
-        results(iN).miss_hoeff     = 1 - cov_hoeff;
-        results(iN).miss_asym      = 1 - cov_asym;
-
-        results(iN).alpha_est      = NaN;      % to be filled in main() for ci()
-        results(iN).alpha_H        = alpha_H;  % record Hoeffding alpha
-        results(iN).alpha_A        = alpha_A;  % record Asymptotic alpha
+    % Quick visible summary
+    fprintf('dist\t\tN\talpha\tAsym\tHoeff\tci(num=%d)\n', num_ci);
+    for k = 1:numel(all_results)
+        r = all_results(k);
+        fprintf('%-12s\t%4d\t%.2f\t%.3f\t%.3f\t%.3f\n', ...
+            r.dist, r.N, r.alpha, ...
+            r.cov_asymptotic, r.cov_hoeffding, r.cov_ci);
     end
 end
