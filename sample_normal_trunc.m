@@ -1,4 +1,4 @@
-function X = sample_normal_trunc(N, mu, sigma, a, b)
+function X = sample_normal_trunc(N, sigma, mu, a, b)
 %SAMPLE_NORMAL_TRUNC Draw N samples from Normal(mu,sigma^2) truncated to [a,b]
 
     if nargin < 5
