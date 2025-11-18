@@ -19,8 +19,11 @@ function all_results = test_ci()
         'Bernoulli(0.5)', @(N) sample_bernoulli(N, 0.5),                 0.5, 0, 1;
         'Bernoulli(0.9)', @(N) sample_bernoulli(N, 0.9),                 0.9, 0, 1;
         'Normal', @(N) sample_normal(N, 0.1, 0.5), 0.5, 0,1;
-        'TruncNormal',    @(N) sample_normal_trunc(N, 0.1, 0.5, 0, 1),   0.5, 0, 1;
+
+        'TallNormal',     @(N) sample_normal(N, 0.01, 0.5),              0.5, 0, 1;  % very narrow
+        'FlatNormal',     @(N) sample_normal(N, 1.0, 0.5),               0.5, 0, 1;  % very wide
     };
+
 
     idx = 0;
     all_results = struct([]);
@@ -40,6 +43,10 @@ function all_results = test_ci()
                     covA = 0;  % Asymptotic coverage count
                     covH = 0;  % Hoeffding coverage count
                     covC = 0;  % ci(X,num_ci) coverage count
+
+                    lenA = 0;
+                    lenH = 0;
+                    lenC = 0;
 
                     for s = 1:S
                         X = sampler(N);
@@ -72,6 +79,10 @@ function all_results = test_ci()
                     all_results(idx).alpha   = alpha;
                     all_results(idx).mu      = mu_true;
                     all_results(idx).num_ci  = num_ci;
+
+                    all_results(idx).len_asymptotic = lenA / S;
+                    all_results(idx).len_hoeffding  = lenH / S;
+                    all_results(idx).len_ci         = lenC / S;
 
                     all_results(idx).cov_asymptotic = covA / S;
                     all_results(idx).cov_hoeffding  = covH / S;

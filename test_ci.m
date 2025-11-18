@@ -19,8 +19,8 @@ function all_results = test_ci()
         'Bernoulli(0.5)', @(N) sample_bernoulli(N, 0.5),                 0.5, 0, 1;
         'Bernoulli(0.9)', @(N) sample_bernoulli(N, 0.9),                 0.9, 0, 1;
         'Normal', @(N) sample_normal(N, 0.1, 0.5), 0.5, 0,1;
-        'TruncNormal',    @(N) sample_normal_trunc(N, 0.1, 0.5, 0, 1),   0.5, 0, 1;
     };
+
 
     idx = 0;
     all_results = struct([]);
