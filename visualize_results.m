@@ -2,7 +2,7 @@ function visualize_results()
     load('ci_results.mat', 'all_results');
     T = struct2table(all_results);
 
-    % ==== Focus on alpha = 0.05 only ====
+    % Focus on alpha = 0.05 only for simplicity
     alpha_focus = 0.05;
     T = T(T.alpha == alpha_focus, :);
 
@@ -33,7 +33,7 @@ function visualize_results()
             for ni = 1:numel(Ns)
                 Nval = Ns(ni);
 
-                % Asymptotic & Hoeffding (same for all num_ci, so just pick one num_ci)
+                % Asymptotic & Hoeffding 
                 mask_base = strcmp(T.dist, dist_name) & T.N == Nval & T.num_ci == nums(1);
                 idx_base  = find(mask_base, 1);
 
@@ -62,7 +62,7 @@ function visualize_results()
                   sprintf('Nominal %.2f', 1 - alpha_focus), ...
                   'LabelHorizontalAlignment', 'left');
 
-            % Legend (only once per figure, in the first subplot)
+            % Legend
             if di == 1
                 method_labels = {'Asymptotic', 'Hoeffding', sprintf('ci(%d)', ci_num)};
                 legend(h, method_labels, 'Location', 'eastoutside');

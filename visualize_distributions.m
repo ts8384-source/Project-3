@@ -1,15 +1,4 @@
 function visualize_distributions(N)
-% VISUALIZE_DISTRIBUTIONS  Plot sample histograms for all base distributions.
-%
-%   visualize_distributions()      % uses default N = 100000
-%   visualize_distributions(50000) % custom sample size
-%
-%   Assumes you have:
-%       sample_uniform(N, a, b)
-%       sample_bernoulli(N, p)
-%       sample_normal(N, mu, sigma)
-%   already implemented.
-
     if nargin < 1
         N = 100000;   % number of samples per distribution for visualization
     end
@@ -37,13 +26,9 @@ function visualize_distributions(N)
         a       = dists{i, 4};
         b       = dists{i, 5};
 
-        % ---- sample ----
         X = dist_fn(N);
 
-        % if your sample_normal is not truncated, optionally clamp:
-        % X = min(max(X, a), b);
-
-        % ---- plot ----
+        % plot
         subplot(nrows, ncols, i);
         edges = linspace(a, b, 50);
         histogram(X, edges, 'Normalization', 'pdf');
@@ -64,9 +49,4 @@ function visualize_distributions(N)
         grid on;
     end
 
-    % If you want to hide the unused 9th subplot, you can do:
-    % for k = n_dists+1 : nrows*ncols
-    %     subplot(nrows, ncols, k);
-    %     axis off;
-    % end
 end

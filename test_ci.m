@@ -10,7 +10,7 @@ function all_results = test_ci()
     S      = 10000;
     Ns     = [10 100 1000];
     alphas = [0.2 0.05 0.01];
-    nums   = 1:10;   % all ci() variants
+    nums   = 1:10;  
 
     % dist_name, sampler, true mu, bounds [a,b]
     dists = {
@@ -25,7 +25,7 @@ function all_results = test_ci()
     idx = 0;
     all_results = struct([]);
 
-    % ==== MAIN SIMULATION ====
+    % MAIN SIMULATION
     for d = 1:size(dists, 1)
         dist_name = dists{d, 1};
         sampler   = dists{d, 2};
@@ -91,14 +91,13 @@ function all_results = test_ci()
 
     save('ci_results.mat', 'all_results');
 
-    % ==== SORT RESULTS BY num_ci, THEN dist, N, alpha ====
+    % SORT RESULTS BY num_ci, THEN dist, N, alpha
     T = struct2table(all_results);
     T = sortrows(T, {'num_ci','dist','N','alpha'});
 
-    % (optional) update all_results to sorted order
+    % update all_results to sorted order
     all_results = table2struct(T);
 
-    % ==== CLEAN PRINT IN DESIRED ORDER ====
     fprintf('dist\t\tN\talpha\tmu\tnum_ci\tcov_asymptotic\tcov_hoeffding\tcov_ci\n');
 
     for k = 1:height(T)

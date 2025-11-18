@@ -1,4 +1,4 @@
-function [L, U, width, z] = Assymptotic(X, alpha)
+function [L, U, width, z] = Asymptotic(X, alpha)
 %ASYMPTOTIC_CI CLT-based CI for the mean of X.
 %
 %   [L, U, width, z] = asymptotic_ci(X, alpha)
@@ -16,8 +16,7 @@ function [L, U, width, z] = Assymptotic(X, alpha)
     X = X(:);
     N = numel(X);
     xbar = mean(X);
-
-    % Use population-style std; change to std(X,0) if you need sample std
+    
     s = std(X, 1);
 
     z = norminv(1 - alpha/2, 0, 1);
